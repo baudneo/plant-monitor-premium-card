@@ -246,7 +246,12 @@ class PlantMonitorPremiumCard extends HTMLElement {
   }
 
   registryEntity(domain, includes = [], excludes = [], prefers = []) {
-    const entries = this.sameDeviceEntries();
+    let entries = this.sameDeviceEntries();
+
+    // If no same-device entries found, search across all devices (FIX #1)
+    if (entries.length === 0) {
+      entries = this.entityRegistry().filter((entry) => this.exists(entry.entity_id));
+    }
 
     const matches = entries
       .filter((entry) => {
@@ -360,8 +365,7 @@ class PlantMonitorPremiumCard extends HTMLElement {
       lqi_entity: this.config?.lqi_entity || "",
       rainfall_today_entity: this.config?.rainfall_today_entity || "",
       rainfall_24h_entity: this.config?.rainfall_24h_entity || "",
-      rainfall_48h_entity: this.config?.rainfall_48h_entity || "",
-      registryReady: !!PlantMonitorPremiumCard.entityRegistry
+      rainfall_48h_entity: this.config?.rainfall_48h_entity || ""
     });
   }
 
@@ -592,8 +596,8 @@ class PlantMonitorPremiumCard extends HTMLElement {
           </div>
 
           <div style="min-width:74px;text-align:center;">
-            <div style="position:relative;width:46px;height:46px;margin-left:auto;margin-right:auto;border-radius:50%;background:conic-gradient(#6ee16e 345deg, rgba(255,255,255,.16) 0deg);box-shadow:0 0 14px rgba(0,0,0,.38);">
-              <div style="position:absolute;inset:5px;border-radius:50%;background:rgba(16,20,24,.94);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#6ee16e;">96%</div>
+            <div style="position:relative;width:46px;height:46px;margin-left:auto;margin-right:auto;border-radius:50%;background:conic-gradient(#6ee16e 345deg, rgba(255,255,255,.16) 0deg);box-sha[...]
+              <div style="position:absolute;inset:5px;border-radius:50%;background:rgba(16,20,24,.94);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:#[...]
             </div>
             <div style="font-size:10px;opacity:.82;margin-top:4px;font-weight:800;color:#6ee16e;">Healthy</div>
             <div style="font-size:10px;opacity:.56;margin-top:1px;">7/7 healthy</div>
@@ -616,7 +620,7 @@ class PlantMonitorPremiumCard extends HTMLElement {
         ${this.renderPreviewBar("DLI 24h", "mdi:white-balance-sunny", "12.4", "Good", "#2ecc71", 58)}
         ${this.renderPreviewBar("Temperature", "mdi:thermometer", "21.3°C", "Good", "#2ecc71", 65)}
 
-        <div style="background:rgba(46,204,113,.13);border:1px solid rgba(46,204,113,.38);border-radius:17px;padding:10px;font-size:13px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);margin-top:11px;">
+        <div style="background:rgba(46,204,113,.13);border:1px solid rgba(46,204,113,.38);border-radius:17px;padding:10px;font-size:13px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,25[...]
           <b style="color:#6ee16e;">✓ All monitored values are within target range</b>
         </div>
       </ha-card>
@@ -706,8 +710,8 @@ class PlantMonitorPremiumCard extends HTMLElement {
         </div>
 
         <div style="min-width:74px;text-align:center;">
-          <div style="position:relative;width:46px;height:46px;margin-left:auto;margin-right:auto;border-radius:50%;background:conic-gradient(${health.colour} ${health.score * 3.6}deg, rgba(255,255,255,.16) 0deg);box-shadow:0 0 14px rgba(0,0,0,.38);">
-            <div style="position:absolute;inset:5px;border-radius:50%;background:rgba(16,20,24,.94);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:${health.colour};">${health.score}%</div>
+          <div style="position:relative;width:46px;height:46px;margin-left:auto;margin-right:auto;border-radius:50%;background:conic-gradient(${health.colour} ${health.score * 3.6}deg, rgba(255,2[...]
+            <div style="position:absolute;inset:5px;border-radius:50%;background:rgba(16,20,24,.94);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:900;color:${h[...]
           </div>
           <div style="font-size:10px;opacity:.82;margin-top:4px;font-weight:800;color:${health.colour};">${health.stateLabel}</div>
           <div style="font-size:10px;opacity:.56;margin-top:1px;">${health.good}/${health.total} healthy</div>
@@ -814,14 +818,14 @@ class PlantMonitorPremiumCard extends HTMLElement {
 
     if (!items.length) {
       return `
-        <div style="background:rgba(46,204,113,.13);border:1px solid rgba(46,204,113,.38);border-radius:17px;padding:10px;font-size:13px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);">
+        <div style="background:rgba(46,204,113,.13);border:1px solid rgba(46,204,113,.38);border-radius:17px;padding:10px;font-size:13px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,25[...]
           <b style="color:#6ee16e;">✓ All monitored values are within target range</b>
         </div>
       `;
     }
 
     return `
-      <div style="background:rgba(241,196,15,.13);border:1px solid rgba(241,196,15,.40);border-radius:17px;padding:10px;font-size:13px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);">
+      <div style="background:rgba(241,196,15,.13);border:1px solid rgba(241,196,15,.40);border-radius:17px;padding:10px;font-size:13px;text-align:center;box-shadow:inset 0 1px 0 rgba(255,255,255,[...]
         <div style="font-weight:900;color:#f1c40f;margin-bottom:${items.length === 1 ? "0" : "5px"};">
           ⚠ ${items.length === 1 ? "Attention Needed" : `${items.length} issues detected`}
         </div>
@@ -875,7 +879,7 @@ class PlantMonitorPremiumCard extends HTMLElement {
     return `
       <div style="background:rgba(255,255,255,.085);border:1px solid rgba(255,255,255,.16);border-radius:17px;padding:10px 12px;box-shadow:inset 0 1px 0 rgba(255,255,255,.06);">
         <div style="display:flex;align-items:center;gap:11px;">
-          <div style="width:34px;height:34px;min-width:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10);">
+          <div style="width:34px;height:34px;min-width:34px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.08);border:1px solid rgba(255,25[...]
             <ha-icon icon="${icon}" style="width:23px;height:23px;color:${colour};filter:drop-shadow(0 0 5px ${colour});"></ha-icon>
           </div>
           <div style="text-align:left;min-width:0;">
@@ -924,7 +928,7 @@ class PlantMonitorPremiumCard extends HTMLElement {
 
   renderChip(icon, value, label) {
     return `
-      <div style="background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.065));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:9px 6px;box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 4px 12px rgba(0,0,0,.18);">
+      <div style="background:linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.065));border:1px solid rgba(255,255,255,.12);border-radius:16px;padding:9px 6px;box-shadow:inset 0 1p[...]
         <ha-icon icon="${icon}" style="width:17px;height:17px;opacity:.74;margin-bottom:3px;"></ha-icon>
         <div style="font-size:14px;font-weight:950;line-height:1.05;">${value}</div>
         <div style="font-size:11px;opacity:.66;margin-top:3px;">${label}</div>
